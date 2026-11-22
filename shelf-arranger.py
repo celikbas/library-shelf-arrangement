@@ -161,8 +161,18 @@ def main():
 
         # Order A to Z
         summary = summary.sort_values("class_letters", ascending=True).reset_index(drop=True)
+        #summary.to_csv("class_summary.csv", index=False)
+        
+        # Calculate possible shelf location:
+        CAP = 9000
+        cum_after = summary["total_pages"].cumsum()
+        cum_before = cum_after - summary["total_pages"]
 
-        summary.to_csv("class_summary.csv", index=False)
+        start = (cum_before // CAP).astype(int) + 1
+        end = ((cum_after - 1) // CAP).astype(int) + 1
+
+        summary["shelf"] = [str(s) if s == e else f"{s}-{e}" for s, e in zip(start, end)]
+        summary.to_csv("class_summary_shelves.csv", index=False)
 
     print(f"Done. {count} records written to {OUTPUT_CSV}")
 
