@@ -19,7 +19,6 @@ VOLUME_NO_NUMBER = re.compile(
     r"(?<![\w])(?:volumes?|v\.|cilt|c\.)(?!\w)", re.IGNORECASE
 )
 
-
 # LC call number: class letters + class number + (optional decimal) + the rest
 LC_PATTERN = re.compile(r"^\s*([A-Z]{1,3})\s*(\d+(?:\.\d+)?)?\s*(.*)$", re.IGNORECASE)
 CUTTER_PATTERN = re.compile(r"\.?\s*([A-Z])(\d+)")      # e.g. .P98 -> P, 98
@@ -161,8 +160,16 @@ def main():
 
         # Order A to Z
         summary = summary.sort_values("class_letters", ascending=True).reset_index(drop=True)
-        #summary.to_csv("class_summary.csv", index=False)
-        
+        summary.to_csv("class_summary.csv", index=False)
+        print("class_summary.csv file created")
+
+        # Drop empty call numbers:
+        summary = summary.replace("(none)", pd.NA).dropna(subset=["class_letters"])
+
+        # Move referange books top of dataframe:
+        mask = summary["class_letters"] == "M"
+        summary = pd.concat([summary[mask], summary[~mask]])
+
         # Calculate possible shelf location:
         CAP = 9000
         cum_after = summary["total_pages"].cumsum()
@@ -173,6 +180,7 @@ def main():
 
         summary["shelf"] = [str(s) if s == e else f"{s}-{e}" for s, e in zip(start, end)]
         summary.to_csv("class_summary_shelves.csv", index=False)
+        print("class_summary_shelves.csv created")
 
     print(f"Done. {count} records written to {OUTPUT_CSV}")
 
