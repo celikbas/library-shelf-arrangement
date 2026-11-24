@@ -8,6 +8,7 @@ OUTPUT_CSV = "call_numbers_pages.csv"
 
 AVG_PAGES_PER_VOLUME = 500   # change this to your preferred average
 DEFAULT_VOLUMES = 1          # used when the marker has no number (e.g. just "c.")
+CAP = 9000                   # Possible number of pages in a shelf
 
 # number + volume marker: "3 v.", "2 volumes", "4 cilt", "5 c."
 # (?=\W|$) stops "cm" in "24 cm" from matching as "c"
@@ -171,7 +172,6 @@ def main():
         summary = pd.concat([summary[mask], summary[~mask]])
 
         # Calculate possible shelf location:
-        CAP = 9000
         cum_after = summary["total_pages"].cumsum()
         cum_before = cum_after - summary["total_pages"]
 
