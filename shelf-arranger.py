@@ -178,7 +178,14 @@ def main():
         start = (cum_before // CAP).astype(int) + 1
         end = ((cum_after - 1) // CAP).astype(int) + 1
 
-        summary["shelf"] = [str(s) if s == e else f"{s}-{e}" for s, e in zip(start, end)]
+        # summary["shelf"] = [str(s) if s == e else f"{s}-{e}" for s, e in zip(start, end)]
+        # Her konu için kapladığı raf numaralarının listesi: start=3, end=5 -> [3, 4, 5]
+        summary["shelf"] = [list(range(s, e + 1)) for s, e in zip(start, end)]
+
+        # Listeyi satırlara aç: her raf numarası için aynı verilerle ayrı bir satır oluşur
+        summary = summary.explode("shelf", ignore_index=True)
+        summary["shelf"] = summary["shelf"].astype(int)
+
         summary.to_csv("class_summary_shelves.csv", index=False)
         print("class_summary_shelves.csv created")
 
