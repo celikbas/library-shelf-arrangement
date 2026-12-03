@@ -1,4 +1,4 @@
-class_letters,books,total_pages,shelf
+class,books,pages,shelf
 M,124,96401.0,1
 M,124,96401.0,2
 M,124,96401.0,3
